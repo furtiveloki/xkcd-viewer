@@ -96,9 +96,11 @@ namespace Loupedeck.xkcdviewerPlugin
             }
             catch (OperationCanceledException)
             {
+                // Dispose cancelled the wait: the plugin is unloading, so stopping quietly is the intended outcome.
             }
             catch (ObjectDisposedException)
             {
+                // Dispose ran while a wait was starting and the token source had already gone: the same planned stop.
             }
             catch (Exception ex)
             {
