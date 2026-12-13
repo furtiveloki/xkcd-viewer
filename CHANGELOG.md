@@ -4,9 +4,15 @@ All notable changes to xkcd viewer are recorded here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-13
+
 ### Changed
 
 - The plugin's author is now shown as Furtive Loki.
+
+### Fixed
+
+- The plugin's support and home page links now point at the project's current home, `furtiveloki/xkcd-viewer` on GitHub.
 
 ## [1.0.0] - 2026-11-24
 
@@ -33,4 +39,5 @@ The first release: an xkcd comic split across a 3×2 block of keys, with Prev / 
 - Only `xkcd.com` and `imgs.xkcd.com` are requested or opened. Redirects aren't followed, every request has a timeout, and responses are size-capped.
 - Every field from xkcd's API is treated as untrusted and validated before use.
 
+[1.0.1]: https://github.com/furtiveloki/xkcd-viewer/releases/tag/v1.0.1
 [1.0.0]: https://github.com/furtiveloki/xkcd-viewer/releases/tag/v1.0.0
