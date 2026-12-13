@@ -5,6 +5,6 @@ namespace Loupedeck.xkcdviewerPlugin.Tests
 
     internal static class Fixture
     {
-        public static String Read(String fileName) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", fileName));
+        public static String Read(String fileName) => File.ReadAllText(Path.Join(AppContext.BaseDirectory, "Fixtures", fileName));
     }
 }

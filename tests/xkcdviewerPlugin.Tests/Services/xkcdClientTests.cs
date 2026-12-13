@@ -56,7 +56,7 @@ namespace Loupedeck.xkcdviewerPlugin.Tests
         [Fact]
         public async Task GetComicAsync_NotFound_ReturnsNullAndWarns()
         {
-            var handler = Respond(HttpStatusCode.NotFound, new StringContent("<html>404 Not Found</html>"));
+            var handler = Respond(HttpStatusCode.NotFound, Text("<html>404 Not Found</html>"));
 
             var comic = await this.CreateClient(handler).GetComicAsync(9999);
 
@@ -67,7 +67,7 @@ namespace Loupedeck.xkcdviewerPlugin.Tests
         [Fact]
         public async Task GetComicAsync_Comic404AnsweredWithHttp404_ReturnsTheJokeComic()
         {
-            var handler = Respond(HttpStatusCode.NotFound, new StringContent("<html>404 Not Found</html>", null, "text/html"));
+            var handler = Respond(HttpStatusCode.NotFound, Text("<html>404 Not Found</html>", "text/html"));
 
             var comic = await this.CreateClient(handler).GetComicAsync(404);
 
@@ -91,7 +91,7 @@ namespace Loupedeck.xkcdviewerPlugin.Tests
         [Fact]
         public async Task GetComicAsync_Comic404OtherFailure_ReturnsNullAndWarns()
         {
-            var handler = Respond(HttpStatusCode.InternalServerError, new StringContent("oops"));
+            var handler = Respond(HttpStatusCode.InternalServerError, Text("oops"));
 
             var comic = await this.CreateClient(handler).GetComicAsync(404);
 
@@ -102,7 +102,7 @@ namespace Loupedeck.xkcdviewerPlugin.Tests
         [Fact]
         public async Task GetLatestAsync_NotFound_ReturnsNullAndWarns()
         {
-            var handler = Respond(HttpStatusCode.NotFound, new StringContent("<html>404 Not Found</html>"));
+            var handler = Respond(HttpStatusCode.NotFound, Text("<html>404 Not Found</html>"));
 
             var comic = await this.CreateClient(handler).GetLatestAsync();
 
@@ -113,7 +113,7 @@ namespace Loupedeck.xkcdviewerPlugin.Tests
         [Fact]
         public async Task GetImageAsync_NotFound_ReturnsNullAndWarns()
         {
-            var handler = Respond(HttpStatusCode.NotFound, new StringContent("<html>404 Not Found</html>"));
+            var handler = Respond(HttpStatusCode.NotFound, Text("<html>404 Not Found</html>"));
 
             var result = await this.CreateClient(handler).GetImageAsync(new Uri("https://imgs.xkcd.com/comics/python.png"));
 
@@ -127,7 +127,7 @@ namespace Loupedeck.xkcdviewerPlugin.Tests
         [InlineData(HttpStatusCode.Found, "302")]
         public async Task GetComicAsync_UnsuccessfulStatus_ReturnsNullAndWarns(HttpStatusCode status, String code)
         {
-            var handler = Respond(status, new StringContent(Fixture.Read("353.json")));
+            var handler = Respond(status, Text(Fixture.Read("353.json")));
 
             var comic = await this.CreateClient(handler).GetComicAsync(353);
 
@@ -200,7 +200,7 @@ namespace Loupedeck.xkcdviewerPlugin.Tests
         [Fact]
         public async Task GetLatestAsync_JsonLargerThanTheCap_ReturnsNullAndWarns()
         {
-            var handler = Respond(HttpStatusCode.OK, new ByteArrayContent(new Byte[xkcdClient.MaxJsonBytes + 1]));
+            var handler = Respond(HttpStatusCode.OK, BytesContent(new Byte[xkcdClient.MaxJsonBytes + 1]));
 
             var comic = await this.CreateClient(handler).GetLatestAsync();
 
@@ -249,7 +249,7 @@ namespace Loupedeck.xkcdviewerPlugin.Tests
         [Fact]
         public async Task GetImageAsync_NotAnImage_ReturnsNullAndWarns()
         {
-            var handler = Respond(HttpStatusCode.OK, new StringContent("<html>not an image</html>", null, "text/html"));
+            var handler = Respond(HttpStatusCode.OK, Text("<html>not an image</html>", "text/html"));
 
             var result = await this.CreateClient(handler).GetImageAsync(new Uri("https://imgs.xkcd.com/comics/python.png"));
 
@@ -309,6 +309,11 @@ namespace Loupedeck.xkcdviewerPlugin.Tests
         private static StubHttpMessageHandler Respond(HttpStatusCode status, HttpContent content) =>
             new StubHttpMessageHandler(_ => new HttpResponseMessage(status) { Content = content });
 
+        // The content helpers hand ownership to the response, which disposes it.
+        private static StringContent Text(String body, String mediaType = "text/plain") => new StringContent(body, null, mediaType);
+
+        private static ByteArrayContent BytesContent(Byte[] bytes) => new ByteArrayContent(bytes);
+
         private static ByteArrayContent ImageContent(Byte[] bytes)
         {
             var content = new ByteArrayContent(bytes);
@@ -334,7 +339,10 @@ namespace Loupedeck.xkcdviewerPlugin.Tests
             protected override Task SerializeToStreamAsync(Stream stream, TransportContext context) => stream.WriteAsync(this._bytes, 0, this._bytes.Length);
 
             // Without this, HttpContent buffers the whole body before handing out a stream, which gives it a length.
-            protected override Task<Stream> CreateContentReadStreamAsync() => Task.FromResult<Stream>(new MemoryStream(this._bytes, false));
+            protected override Task<Stream> CreateContentReadStreamAsync() => Task.FromResult(this.OpenStream());
+
+            // The caller owns, and disposes, the stream.
+            private Stream OpenStream() => new MemoryStream(this._bytes, false);
 
             protected override Boolean TryComputeLength(out Int64 length)
             {

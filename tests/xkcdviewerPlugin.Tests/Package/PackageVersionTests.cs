@@ -16,7 +16,7 @@ namespace Loupedeck.xkcdviewerPlugin.Tests
 
         private static String ManifestVersion()
         {
-            var manifest = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Package", "LoupedeckPackage.yaml"));
+            var manifest = File.ReadAllText(Path.Join(AppContext.BaseDirectory, "Package", "LoupedeckPackage.yaml"));
             var match = Regex.Match(manifest, @"(?m)^version:[ \t]*([^\s#]+)");
             Assert.True(match.Success, "LoupedeckPackage.yaml has no version: line");
             return match.Groups[1].Value;

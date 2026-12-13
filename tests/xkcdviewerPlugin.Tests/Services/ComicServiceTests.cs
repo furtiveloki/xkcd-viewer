@@ -298,7 +298,7 @@ namespace Loupedeck.xkcdviewerPlugin.Tests
         public async Task NextAsync_LatestUnknown_AsksForTheLatestAgainOnlyAfterTheDelay()
         {
             this._mockClient.SetupSequence(x => x.GetLatestAsync(It.IsAny<CancellationToken>()))
-                .ReturnsAsync((xkcdComic)null)
+                .ReturnsAsync(default(xkcdComic))
                 .ReturnsAsync(Comic(Latest));
             var service = this.CreateService(353);
             await service.StartAsync();
@@ -320,7 +320,7 @@ namespace Loupedeck.xkcdviewerPlugin.Tests
         public async Task StartAsync_ComicUnavailable_IsFailedAndRetriedOnlyAfterTheDelay()
         {
             this._mockClient.SetupSequence(x => x.GetComicAsync(353, It.IsAny<CancellationToken>()))
-                .ReturnsAsync((xkcdComic)null)
+                .ReturnsAsync(default(xkcdComic))
                 .ReturnsAsync(Comic(353));
             var service = this.CreateService(353);
 
@@ -342,7 +342,7 @@ namespace Loupedeck.xkcdviewerPlugin.Tests
         {
             var url = Comic(353).ImageUrl;
             this._mockClient.SetupSequence(x => x.GetImageAsync(url, It.IsAny<CancellationToken>()))
-                .ReturnsAsync((Byte[])null)
+                .ReturnsAsync(default(Byte[]))
                 .ReturnsAsync(new Byte[] { 9 });
             var service = this.CreateService(353);
 
@@ -547,7 +547,7 @@ namespace Loupedeck.xkcdviewerPlugin.Tests
         {
             this._mockClient.SetupSequence(x => x.GetLatestAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync(Comic(Latest))
-                .ReturnsAsync((xkcdComic)null);
+                .ReturnsAsync(default(xkcdComic));
             var service = this.CreateService(353);
             await service.StartAsync();
 
@@ -562,7 +562,7 @@ namespace Loupedeck.xkcdviewerPlugin.Tests
         {
             this._mockClient.SetupSequence(x => x.GetLatestAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync(Comic(Latest))
-                .ReturnsAsync((xkcdComic)null);
+                .ReturnsAsync(default(xkcdComic));
             var service = this.CreateService(353);
             await service.StartAsync();
             await service.ShowLatestAsync();
