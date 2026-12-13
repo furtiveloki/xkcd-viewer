@@ -1,55 +1,105 @@
 # AGENTS.md
 
-Instructions for AI coding assistants working in this repository (Claude Code, Cursor, Copilot, Codex, etc).
+Instructions for AI coding assistants working in this repository (Claude Code, Copilot, Cursor, Codex and others). People: see `README.md` and `CONTRIBUTING.md`.
 
 ## What this project is
 
 `xkcdviewerPlugin`: a Logitech/Loupedeck hardware plugin (MX Creative Console, Loupedeck CT/Live) that shows the current xkcd comic split across the device's keys, with navigation keys beside it. It's built on the Logi Actions SDK in C#/.NET 10. The primary target is the MX Creative Keypad; see `docs/ai/product.md`. The folder lays itself out per device from the `DeviceType` the SDK passes in (keypad 3×3, Live S 5×3, CT 4×3), and assumes **3×3 for any other device**. These and the other folder behaviours were confirmed on hardware; see "Hardware facts" in `product.md` before changing the layout.
 
-The v1 folders are built (`src/xkcdviewerPlugin/Actions/`: `ComicFolder` is the Comic Browser, and `LatestComicFolder` / `RandomComicFolder` are it in another mode) and in hardware testing (they run on the MX Creative Keypad through the development `.link` load, and the 1.0.0 `.lplug4` installs correctly through Logi Options+ and Loupedeck on Windows; 1.0.0 is published on GitHub Releases by `.github/workflows/release.yml`). `docs/ai/product.md` → "Hardware test checklist" and "Still open" list what's left. There's also a **New Comic** command key (`NewComicCommand`) that lights up when a new comic is out. **The folder and command classes' names and namespace are what users' placed buttons are stored by**: don't rename them.
+Release history: `CHANGELOG.md`. What is still to check on hardware: "Hardware test checklist" and "Still open" in `docs/ai/product.md`.
 
-## Start here
+## Commands
 
-Read these before making changes:
+Run from the repo root. Paths in `<...>` are placeholders.
 
-| File | Read this for |
+| Task | Command | Side effects |
+| --- | --- | --- |
+| Build | `dotnet build xkcdviewerPlugin.sln` | Writes `xkcdviewerPlugin.link` into the Logi Plugin Service `Plugins` folder and asks the service to reload `xkcdviewer`, so the device runs this build |
+| Safe build and test | `dotnet test tests/xkcdviewerPlugin.Tests/xkcdviewerPlugin.Tests.csproj -p:PluginDir=<scratch-dir>/pluginlink/` | Writes the `.link` file into the scratch folder instead; the reload request is still sent, which is harmless |
+| Compile only | `dotnet msbuild src/xkcdviewerPlugin/xkcdviewerPlugin.csproj -restore -t:Compile -p:Configuration=Debug -p:SolutionDir=<repo root>/` | None |
+| Test | `dotnet test` | Same as Build: the test project references the plugin project, so it builds it |
+| Coverage | add `--collect:"XPlat Code Coverage"` to a test command | As above |
+| Clean | `dotnet clean xkcdviewerPlugin.sln` | Also deletes the `.link` file, so the service falls back to the installed copy |
+| Lint and analysis | Analyzers and the root `.editorconfig` run in the build (`EnforceCodeStyleInBuild`); Markdown: `rumdl check .` | As for the build; `rumdl` has none |
+| Warnings as errors, as CI | add `-p:TreatWarningsAsErrors=true` to a build | As for the build |
+| Dependency audit | `dotnet list xkcdviewerPlugin.sln package --vulnerable --include-transitive` | None |
+| Secret scan | `gitleaks git --redact` | None |
+| Hooks (once per clone) | `git config core.hooksPath .githooks` | None |
+| Package | `dotnet tool restore`, then `dotnet logiplugintool pack ./bin/Release ./xkcdviewer_<file version>.lplug4` | None outside the repo |
+| Verify a package | `dotnet logiplugintool verify <package>.lplug4`, and `metadata <package>.lplug4` to see what was parsed | None |
+
+Details:
+
+- **A build takes over the device.** Every build of the plugin project, including the one `dotnet test` does, points the Logi Plugin Service at that build's output and reloads it. A build in a second clone or worktree takes over the device too. Agents and parallel work use the safe build above.
+- **A rebuild that didn't take effect.** The service sometimes refuses the reload. The first line of `%LOCALAPPDATA%\Logi\LogiPluginService\Logs\plugin_logs\xkcdviewer.log` then reads `Cannot load plugin from '...' because plugin 'xkcdviewer' is already loaded`, and the old code keeps running and writing to the same log, so the log looks fresh while the behaviour is stale. Check that line and the DLL's timestamp before debugging new code, then reload with `loupedeck:plugin/xkcdviewer/reload` or restart the Logi Plugin Service from Logi Options+. Don't kill `LogiPluginService.exe` without asking: it drives all of the user's Logitech devices.
+- LogiPluginTool is a local tool pinned in `.config/dotnet-tools.json`, the same version CI uses.
+- VS Code tasks in `.vscode/tasks.json` run the same commands, and the "Attach to Logi Plugin Service" launch configuration debugs the running plugin.
+- More detail on the build, what it enforces and packaging: `docs/ai/tech.md`.
+
+## Must follow
+
+<!-- Shared by every project that uses this template. Keep this block as it is; add project rules in the next section. -->
+
+- **Commits:** Conventional Commits (`type(scope): description`; types feat, fix, refactor, test, docs, chore, build, ci; `!` for breaking changes), explaining why, not just what. One logical change per commit, with the build and tests green. The `commit-msg` hook checks the format.
+- **Where work goes:** people, and AI sessions a person is watching, commit to `main` (unless "Branch strategy" below says otherwise). Autonomous agents with no one reviewing each step work on a short-lived `agent/<topic>` branch (in its own worktree when local), open a PR and stop. They never merge their own PR or push to `main`.
+- **Tests first** for new logic and bug fixes: a failing test, then the code. Never delete or weaken a test to make it pass. Keep logic out of I/O, UI and framework code so it can be tested.
+- **Zero warnings:** the build, analysers and lint run with warnings as errors.
+- **Secrets:** never commit secrets, tokens, keys or personal data. The `pre-commit` hook runs gitleaks.
+- **External input and APIs:** treat all external input as untrusted. Don't write an external API call or data model from memory: check it against the docs, a vendored spec or a real response.
+- **Markdown** must pass `rumdl check .`: blank lines around headings, lists and code blocks; no bare URLs; generics such as `List<T>` in backticks; ordered lists that increment.
+- **GitHub Actions:** pin every action to a commit SHA; a top-level `permissions: contents: read`; wider scopes only on the job that needs them.
+- **Ask first** before breaking changes, new dependencies, schema or API changes, deleting code, authentication, cryptography, data storage, new network calls, or permission changes.
+- **Docs:** when behaviour, architecture, dependencies or commands change, update the docs below in the same commit.
+
+## Project rules
+
+- **Never rename the folder and command classes or their namespace** (`ComicFolder`, `LatestComicFolder`, `RandomComicFolder`, `NewComicCommand` in `src/xkcdviewerPlugin/Actions/`): users' placed buttons are stored by those names.
+- **"xkcd" is always lowercase**, in prose, file names, package names and code identifiers alike (`xkcdviewerPlugin`, `IxkcdClient`), never `Xkcd` or `XKCD`. See "The xkcd Name" in `docs/ai/guidelines.md`.
+- **Warnings:** the local build reports warnings but doesn't fail on them; CI builds with `TreatWarningsAsErrors=true`. Keep the build at zero warnings: a new one is a defect to fix.
+- **Code style:** follow `docs/ai/guidelines.md`. The root `.editorconfig` asks for BCL type names (`String`, not `string`), `var` where the type is apparent, `this.` qualification, `_camelCase` private fields and Allman braces. The build reports most of these but **not** BCL type names or field naming, so check those yourself (`docs/ai/tech.md`).
+- **Test scope:** all new business logic needs tests (`docs/ai/test-coverage.md`). SDK glue in `src/xkcdviewerPlugin/Actions/` is exempt; the pure logic inside it is not.
+- **xkcd's API:** comic data comes from `https://xkcd.com/info.0.json` (latest) and `https://xkcd.com/{num}/info.0.json`. Fetch a real response and check field names and types before writing a model. Every field is untrusted input, and only `xkcd.com` and `imgs.xkcd.com` are ever requested or opened (`docs/ai/secure-coding.md`, enforced in `xkcdUrls`).
+- **Check layout changes on hardware:** tests can't catch how the device draws or pages keys.
+- **`PluginApi.dll`** is a reference-only, Logitech-proprietary dependency, installed with Logi Plugin Service: never commit or ship it.
+
+## Where to look
+
+Read these when the task needs them, not all up front.
+
+| When you are | Read |
 | --- | --- |
-| [`docs/ai/product.md`](docs/ai/product.md) | What the plugin does (a comic split across the keypad), target devices, layout, v1 scope, **risks to test on hardware first** |
-| [`docs/ai/structure.md`](docs/ai/structure.md) | Repo layout, the layering to grow into, architectural patterns |
-| [`docs/ai/tech.md`](docs/ai/tech.md) | Stack, what the build enforces, build/test/package commands |
-| [`docs/ai/guidelines.md`](docs/ai/guidelines.md) | Code style, service/command layer patterns, testing patterns. **Read before writing code** |
-| [`docs/ai/secure-coding.md`](docs/ai/secure-coding.md) | Security principles (input validation, network, files, memory) |
-| [`docs/ai/test-coverage.md`](docs/ai/test-coverage.md) | Test architecture policy, coverage targets, why the SDK layer is exempt |
-| [`docs/ai/commit-conventions.md`](docs/ai/commit-conventions.md) | Commit message rules, and the git hooks that check them |
-| [`docs/ai/release-process.md`](docs/ai/release-process.md) | Full release checklist: releases are published by CI from a `vX.Y.Z` tag |
+| Getting oriented | `docs/ai/product.md` (what it does, devices, layout, v1 scope, hardware risks) and `docs/ai/structure.md` (layout, layering, patterns) |
+| Writing code | `docs/ai/guidelines.md` (style, the xkcd name, service and command patterns, testing patterns) |
+| Touching network, files or input from xkcd | `docs/ai/secure-coding.md` |
+| Adding or changing tests | `docs/ai/test-coverage.md` |
+| Changing dependencies, build, tooling or CI | `docs/ai/tech.md` |
+| Releasing | `docs/ai/release-process.md` (releases are published by CI from a `vX.Y.Z` tag) |
+| Writing SDK code (commands, folders, rendering, lifecycle, haptics) | The `logi-sdk` skill (from the `logi-actions-sdk` plugin), then this project's notes: `docs/ai/sdk-quick-reference.md` (including known device gotchas), `image-rendering-simplified.md`, `icon-update-patterns.md` and `adjustable-command-pattern.md` |
+| Splitting a growing class | `docs/ai/refactoring-patterns.md` |
 
-SDK reference material (read when the task touches that area):
+## Docs that must change with the code
 
-- [`docs/ai/sdk-quick-reference.md`](docs/ai/sdk-quick-reference.md): command/adjustment/folder templates, lifecycle, haptics, **known device gotchas**
-- [`docs/ai/image-rendering-simplified.md`](docs/ai/image-rendering-simplified.md): drawing button images
-- [`docs/ai/icon-update-patterns.md`](docs/ai/icon-update-patterns.md): refreshing button images when state changes
-- [`docs/ai/adjustable-command-pattern.md`](docs/ai/adjustable-command-pattern.md): `ActionEditorCommand` (user-configured actions)
-- [`docs/ai/refactoring-patterns.md`](docs/ai/refactoring-patterns.md): when and how to split a growing plugin class
+<!-- docs-sync and pr-checker read this table. -->
 
-## When SDK knowledge is missing
+| Doc | Must change when |
+| --- | --- |
+| `README.md` | Features, devices, setup or commands users see change |
+| `CHANGELOG.md` | Any user-visible change (under Unreleased) |
+| `AGENTS.md` | Commands, rules or layout change |
+| `docs/ai/product.md` | Scope, device layouts or hardware facts change, or a hardware check is done |
+| `docs/ai/structure.md` | A file, folder, class or layer is added, moved, renamed or removed; its layout tree must match the real `src/` tree |
+| `docs/ai/guidelines.md` | The change introduces a pattern other code should follow, or breaks one described there |
+| `docs/ai/secure-coding.md`, `SECURITY.md` | What is requested, opened, stored or validated changes |
+| `docs/ai/tech.md` | A dependency, version, build command, analyzer setting or CI step changes |
+| `docs/ai/test-coverage.md` | The testing policy, test layout or test patterns change |
+| `docs/ai/release-process.md` | Release steps or `release.yml` change |
+| `EULA.md` | What the plugin sends, stores or opens changes |
+| `docs/adr/` | A decision that is hard to reverse, or chosen over a real alternative, is made or changed (new ADR; never rewrite an accepted one) |
 
-The Logi Actions SDK (`PluginApi.dll`, the `Plugin`/`PluginDynamicCommand`/`PluginDynamicAdjustment`/`PluginDynamicFolder`/`ActionEditorCommand` base classes, etc.) has an AI-friendly documentation index at **<https://logitech.github.io/actions-sdk-docs/llms.txt>**. It links to the real docs pages: C# plugin development, haptics, icons, plugin features (logging, settings, localization, multistate actions), supported devices, distribution guidelines.
+## CI
 
-If the question isn't answered by the docs above, such as an API you haven't used before, a lifecycle or rendering edge case, or a method whose contract you're unsure of, **fetch and consult that index rather than guessing**. `PluginApi.dll` is a compiled, reference-only dependency (installed with Logi Plugin Service, not in this repo), so you can't read its source. Wrong guesses produce code that compiles but misbehaves on the device, and tests can't catch that because the `src/xkcdviewerPlugin/Actions/` layer is exempt from them.
-
-## When xkcd API knowledge is missing
-
-Comic data comes from xkcd's public JSON endpoints (`https://xkcd.com/info.0.json` for the latest comic, `https://xkcd.com/{num}/info.0.json` for a specific one). Fetch a real response and check field names and types before writing a model; don't write one from memory. Treat every field as untrusted input (see `docs/ai/secure-coding.md`).
-
-## Non-negotiables
-
-- Follow `docs/ai/guidelines.md` for code style. The repo-root `.editorconfig` requires BCL type names (`String`, not `string`), `var` where the type is apparent, `this.` qualification, `_camelCase` private fields and Allman braces. The build reports most of these (`EnforceCodeStyleInBuild`) and must stay at **zero warnings**. It does **not** check BCL type names or field naming, so check those yourself (see `docs/ai/tech.md`).
-- "xkcd" is **always lowercase**, in prose, file names, package names and code identifiers alike (`xkcdviewerPlugin`, `IxkcdClient`), never `Xkcd` or `XKCD`. See `docs/ai/guidelines.md` → "The xkcd Name".
-- All new business logic needs tests (see `docs/ai/test-coverage.md`). SDK glue in `src/xkcdviewerPlugin/Actions/` is exempt; the pure logic inside it is not.
-- Commits follow Conventional Commits and explain **why**, not just what (see `docs/ai/commit-conventions.md`).
-- CI (`.github/workflows/build.yml`) builds with **warnings as errors**, runs the tests, checks NuGet packages for vulnerabilities and packs the plugin on every push and pull request; Markdown is linted with rumdl. Run `dotnet build`, `dotnet test` and `rumdl check .` before committing, and keep every workflow action pinned to a commit SHA.
-- Every `.md` file you write or edit uses consistent Markdown: a blank line before and after headings and fenced code blocks, no bare URLs, and ordered lists that actually increment.
-
-## Keeping this current
-
-Maintain `docs/ai/*.md` and the user-facing `README.md` like code; when a feature, device or build step changes, check the README too. When you change architecture, dependencies, versions or project layout, update the matching doc in the same commit. `structure.md`'s layout tree in particular must match the real `src/` tree.
+- `.github/workflows/build.yml` ("Build and test"), check `build-and-test`: Release build with warnings as errors, the tests, the NuGet vulnerability check, pack, `logiplugintool verify` and the package check. This is the check that proves the tests passed.
+- `.github/workflows/codeql.yml`, checks `Analyze (csharp)` and `Analyze (actions)`: on pushes and PRs to `main`, and weekly.
+- `.github/workflows/secret-scan.yml` ("Secret scan"), check `gitleaks`: scans the whole git history with a pinned gitleaks binary whose SHA-256 is checked. Dependabot doesn't update it: bump `GITLEAKS_VERSION` and `GITLEAKS_SHA256` together.
+- `.github/workflows/markdown-lint.yml`, check `rumdl`: only on pushes and PRs that change a `.md` file.
+- `.github/workflows/release.yml`: runs on `v*` tags only, after every check on the tagged commit passed.
