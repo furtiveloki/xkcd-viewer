@@ -54,31 +54,7 @@ namespace Loupedeck.xkcdviewerPlugin
 
             foreach (var word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
             {
-                var rest = word;
-                while (rest.Length > CharactersPerLine)
-                {
-                    if (line.Length > 0)
-                    {
-                        lines.Add(line.ToString());
-                        line.Clear();
-                    }
-
-                    lines.Add(rest[..(CharactersPerLine - 1)] + "-");
-                    rest = rest[(CharactersPerLine - 1)..];
-                }
-
-                if (line.Length > 0 && line.Length + 1 + rest.Length > CharactersPerLine)
-                {
-                    lines.Add(line.ToString());
-                    line.Clear();
-                }
-
-                if (line.Length > 0)
-                {
-                    line.Append(' ');
-                }
-
-                line.Append(rest);
+                AddWord(lines, line, word);
             }
 
             if (line.Length > 0)
@@ -87,6 +63,36 @@ namespace Loupedeck.xkcdviewerPlugin
             }
 
             return lines;
+        }
+
+        // Adds one word to the line being built, first moving whole lines (and hyphenated pieces of an over-long
+        // word) into lines.
+        private static void AddWord(List<String> lines, StringBuilder line, String word)
+        {
+            while (word.Length > CharactersPerLine)
+            {
+                if (line.Length > 0)
+                {
+                    lines.Add(line.ToString());
+                    line.Clear();
+                }
+
+                lines.Add(word[..(CharactersPerLine - 1)] + "-");
+                word = word[(CharactersPerLine - 1)..];
+            }
+
+            if (line.Length > 0 && line.Length + 1 + word.Length > CharactersPerLine)
+            {
+                lines.Add(line.ToString());
+                line.Clear();
+            }
+
+            if (line.Length > 0)
+            {
+                line.Append(' ');
+            }
+
+            line.Append(word);
         }
     }
 }
