@@ -183,7 +183,9 @@ namespace Loupedeck.xkcdviewerPlugin
                 }
             }
 
-            return this.MoveAsync(current => ComicNumbers.Next(current, this._latestNum.Value));
+            // The latest number is read when the move is made, and is never cleared once known: the fallback only
+            // keeps the move a no-op should that ever change.
+            return this.MoveAsync(current => ComicNumbers.Next(current, this._latestNum ?? current));
         }
 
         private Task JumpAsync(Jump jump)
@@ -234,7 +236,12 @@ namespace Loupedeck.xkcdviewerPlugin
                 return;
             }
 
-            var latest = this._latestNum.Value;
+            // Callers only jump beyond comic 1 once the latest comic is known; without it there is nowhere to go.
+            if (this._latestNum is not Int32 latest)
+            {
+                return;
+            }
+
             if (jump == Jump.Latest)
             {
                 this._currentNum = latest;

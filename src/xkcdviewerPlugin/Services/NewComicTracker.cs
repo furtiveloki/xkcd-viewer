@@ -130,13 +130,13 @@ namespace Loupedeck.xkcdviewerPlugin
                     }
 
                     var now = this._timeProvider.GetUtcNow();
-                    if (!this.IsFlashingLocked(now))
+                    if (!this.IsFlashingLocked(now) || this._flashStartedAt is not DateTimeOffset startedAt)
                     {
                         return NewComicLook.Green;
                     }
 
                     // Green first, then alternating every interval.
-                    var intervals = (Int64)((now - this._flashStartedAt.Value) / this._flashInterval);
+                    var intervals = (Int64)((now - startedAt) / this._flashInterval);
                     return intervals % 2 == 0 ? NewComicLook.Green : NewComicLook.Normal;
                 }
             }
