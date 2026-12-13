@@ -29,4 +29,4 @@ The first release: an xkcd comic split across a 3×2 block of keys, with Prev / 
 - Only `xkcd.com` and `imgs.xkcd.com` are requested or opened. Redirects aren't followed, every request has a timeout, and responses are size-capped.
 - Every field from xkcd's API is treated as untrusted and validated before use.
 
-[1.0.0]: https://github.com/mrnil/xkcd-viewer/releases/tag/v1.0.0
+[1.0.0]: https://github.com/furtiveloki/xkcd-viewer/releases/tag/v1.0.0

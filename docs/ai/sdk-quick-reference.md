@@ -242,8 +242,8 @@ pluginCapabilities:              # e.g. HasHapticMapping (see Haptics)
 minimumLoupedeckVersion: 6.0
 license: MIT
 licenseUrl: https://opensource.org/licenses/MIT
-supportPageUrl: https://github.com/mrnil/xkcd-viewer/issues
-homePageUrl: https://github.com/mrnil/xkcd-viewer
+supportPageUrl: https://github.com/furtiveloki/xkcd-viewer/issues
+homePageUrl: https://github.com/furtiveloki/xkcd-viewer
 category: Utility
 keywords:                        # Marketplace search words; describe the plugin, no brands or author names
     - xkcd

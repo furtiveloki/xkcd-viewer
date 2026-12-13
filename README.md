@@ -1,8 +1,8 @@
 # xkcd viewer
 
-[![Build and test](https://github.com/mrnil/xkcd-viewer/actions/workflows/build.yml/badge.svg)](https://github.com/mrnil/xkcd-viewer/actions/workflows/build.yml)
-[![Latest release](https://img.shields.io/github/v/release/mrnil/xkcd-viewer)](https://github.com/mrnil/xkcd-viewer/releases/latest)
-[![MIT License](https://img.shields.io/github/license/mrnil/xkcd-viewer)](LICENSE)
+[![Build and test](https://github.com/furtiveloki/xkcd-viewer/actions/workflows/build.yml/badge.svg)](https://github.com/furtiveloki/xkcd-viewer/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/furtiveloki/xkcd-viewer)](https://github.com/furtiveloki/xkcd-viewer/releases/latest)
+[![MIT License](https://img.shields.io/github/license/furtiveloki/xkcd-viewer)](LICENSE)
 
 A plugin for Logitech and Loupedeck control surfaces that shows an xkcd comic **across the device's keys**. The comic is split into six tiles over a 3×2 block of keys, with Prev / Next keys above it, so the whole keypad becomes a small picture of the comic. Press any part of the comic to open it on xkcd.com in your browser.
 
@@ -57,7 +57,7 @@ MX Creative Keypad         Loupedeck Live S                  Loupedeck CT
 
 You'll need Windows, and [Logi Options+](https://www.logitech.com/software/logi-options-plus.html) or the Loupedeck software. macOS hasn't been tried yet.
 
-1. Download the `xkcdviewer_X_Y_Z.lplug4` file from the [latest release](https://github.com/mrnil/xkcd-viewer/releases/latest).
+1. Download the `xkcdviewer_X_Y_Z.lplug4` file from the [latest release](https://github.com/furtiveloki/xkcd-viewer/releases/latest).
 2. Double-click it. Logi Options+ (or the Loupedeck software) asks you to confirm the install.
 3. Find the **xkcd viewer** group in the actions list and drag **Comic Browser**, **Latest Comic**, **Random Comic** or **New Comic** onto a key.
 
@@ -65,7 +65,7 @@ To remove it, uninstall **xkcd viewer** from the plugins list in Logi Options+ o
 
 ## Status
 
-Version 1.0.0 is the first release, tested on the MX Creative Console keypad on Windows. Install it from the [Releases](https://github.com/mrnil/xkcd-viewer/releases) page (above). To try unreleased changes, build from source (below) or download the `.lplug4` from the artifacts of the latest [Build and test](https://github.com/mrnil/xkcd-viewer/actions/workflows/build.yml) run. What's left to check on other devices is in [`docs/ai/product.md`](docs/ai/product.md), under "Hardware test checklist" and "Still open".
+Version 1.0.0 is the first release, tested on the MX Creative Console keypad on Windows. Install it from the [Releases](https://github.com/furtiveloki/xkcd-viewer/releases) page (above). To try unreleased changes, build from source (below) or download the `.lplug4` from the artifacts of the latest [Build and test](https://github.com/furtiveloki/xkcd-viewer/actions/workflows/build.yml) run. What's left to check on other devices is in [`docs/ai/product.md`](docs/ai/product.md), under "Hardware test checklist" and "Still open".
 
 ## Building and running
 

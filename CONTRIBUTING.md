@@ -4,7 +4,7 @@ Thanks for your interest. Bug reports, device test results and pull requests are
 
 ## Reporting a problem or an idea
 
-Use the [issue templates](https://github.com/mrnil/xkcd-viewer/issues/new/choose). For a bug, say which device and software you're on and attach the plugin's log if you can. Report security problems privately instead: see [SECURITY.md](SECURITY.md).
+Use the [issue templates](https://github.com/furtiveloki/xkcd-viewer/issues/new/choose). For a bug, say which device and software you're on and attach the plugin's log if you can. Report security problems privately instead: see [SECURITY.md](SECURITY.md).
 
 Reports from devices other than the MX Creative Console keypad are especially useful. The Live S and CT layouts were checked once, and anything else falls back to the 3 × 3 layout.
 

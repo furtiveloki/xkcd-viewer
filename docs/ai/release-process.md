@@ -22,7 +22,7 @@ That's the only place to change it: the `.csproj` reads it, so the DLL and the p
 
 ### 2. Update CHANGELOG.md
 
-Turn the `## [Unreleased]` section into `## [{VERSION}] - {DATE}` (date as `YYYY-MM-DD`), start a new, empty `## [Unreleased]` above it, and add a `[{VERSION}]: https://github.com/mrnil/xkcd-viewer/releases/tag/v{VERSION}` link at the bottom. Use [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) sections (`### Added`, `### Changed`, `### Fixed`, `### Removed`, `### Security`). The release workflow stops if there's no dated `## [{VERSION}]` heading.
+Turn the `## [Unreleased]` section into `## [{VERSION}] - {DATE}` (date as `YYYY-MM-DD`), start a new, empty `## [Unreleased]` above it, and add a `[{VERSION}]: https://github.com/furtiveloki/xkcd-viewer/releases/tag/v{VERSION}` link at the bottom. Use [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) sections (`### Added`, `### Changed`, `### Fixed`, `### Removed`, `### Security`). The release workflow stops if there's no dated `## [{VERSION}]` heading.
 
 ### 3. Write release notes
 

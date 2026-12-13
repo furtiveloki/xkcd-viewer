@@ -37,7 +37,7 @@ Download `xkcdviewer_1_0_0.lplug4` below and open it. Logi Options+ (or the Loup
 
 ## Privacy
 
-The plugin only talks to `xkcd.com` and `imgs.xkcd.com`. It stores three comic numbers in its local Logi settings (the last comic viewed, and the newest comic shown and known) and nothing else. See the [end user licence agreement](https://github.com/mrnil/xkcd-viewer/blob/main/EULA.md).
+The plugin only talks to `xkcd.com` and `imgs.xkcd.com`. It stores three comic numbers in its local Logi settings (the last comic viewed, and the newest comic shown and known) and nothing else. See the [end user licence agreement](https://github.com/furtiveloki/xkcd-viewer/blob/main/EULA.md).
 
 ## Credits
 

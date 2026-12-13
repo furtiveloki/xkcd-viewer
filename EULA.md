@@ -49,7 +49,7 @@ A future version of the plugin may come with an updated agreement. The version t
 
 ## 8. Contact
 
-Questions and bug reports go to the plugin's issue tracker: [github.com/mrnil/xkcd-viewer/issues](https://github.com/mrnil/xkcd-viewer/issues).
+Questions and bug reports go to the plugin's issue tracker: [github.com/furtiveloki/xkcd-viewer/issues](https://github.com/furtiveloki/xkcd-viewer/issues).
 
 ## 9. Governing law
 

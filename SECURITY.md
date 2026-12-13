@@ -6,7 +6,7 @@ Only the latest release gets security fixes.
 
 ## Reporting a vulnerability
 
-Please report security problems privately, through [GitHub's private vulnerability reporting](https://github.com/mrnil/xkcd-viewer/security/advisories/new), not in a public issue. Include what you found, how to reproduce it, and what you think the impact is.
+Please report security problems privately, through [GitHub's private vulnerability reporting](https://github.com/furtiveloki/xkcd-viewer/security/advisories/new), not in a public issue. Include what you found, how to reproduce it, and what you think the impact is.
 
 This is a one-person hobby project, so there's no guaranteed response time, but reports are acknowledged as soon as they're read. Fixes are released as a new patch version, and the advisory is published once the fix is out.
 
