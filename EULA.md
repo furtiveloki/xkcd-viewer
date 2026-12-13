@@ -2,7 +2,7 @@
 
 Last updated: 11 October 2026
 
-This agreement is between you and mr_nil (“the author”), who made the xkcd viewer plugin for Logitech and Loupedeck devices (“the plugin”). By installing or using the plugin you agree to it. If you don't agree, don't install the plugin, or uninstall it.
+This agreement is between you and Furtive Loki (“the author”), who made the xkcd viewer plugin for Logitech and Loupedeck devices (“the plugin”). By installing or using the plugin you agree to it. If you don't agree, don't install the plugin, or uninstall it.
 
 Logitech distributes the plugin through its Marketplace but didn't make it and isn't a party to this agreement.
 

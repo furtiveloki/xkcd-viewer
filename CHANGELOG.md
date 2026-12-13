@@ -4,6 +4,10 @@ All notable changes to xkcd viewer are recorded here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Changed
+
+- The plugin's author is now shown as Furtive Loki.
+
 ## [1.0.0] - 2026-11-24
 
 The first release: an xkcd comic split across a 3×2 block of keys, with Prev / Next above it.
