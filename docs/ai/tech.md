@@ -119,6 +119,7 @@ GitHub Actions, in `.github/`. Every third-party action is pinned to a commit SH
 | --- | --- | --- |
 | `build.yml` (job `build-and-test`) | Push to `main`, pull requests, manual | Release build with warnings as errors, tests, NuGet vulnerability check, pack, `logiplugintool verify`, package check; uploads `xkcdviewer.lplug4` as a 14-day artifact |
 | `codeql.yml` (jobs `Analyze (csharp)`, `Analyze (actions)`) | Push to `main`, pull requests, weekly | CodeQL `security-and-quality` scan of the C# source and the workflows, `build-mode: none` so it needs no `PluginApi.dll`; results in the Security tab |
+| `secret-scan.yml` (job `gitleaks`) | Push to `main`, pull requests, manual | gitleaks over the whole git history. The binary is pinned to 8.30.1 and its SHA-256 checked; Dependabot doesn't update it, so bump `GITLEAKS_VERSION` and `GITLEAKS_SHA256` together |
 | `markdown-lint.yml` | Pushes and pull requests that change a `.md` file | `rumdl check .`, pinned to 0.3.5, reading `.markdownlint.json` |
 | `release.yml` | Pushing a `v*` tag | Waits for every check on the tagged commit to pass, then builds, tests, packs `xkcdviewer_{FILE_VERSION}.lplug4` and publishes the GitHub release. See `release-process.md` |
 
