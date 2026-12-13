@@ -42,13 +42,22 @@ Read [AGENTS.md](AGENTS.md) and the files it points to in [`docs/ai/`](docs/ai/)
 
 ## Commits and pull requests
 
-- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): description`, with a body that says **why**. See [`docs/ai/commit-conventions.md`](docs/ai/commit-conventions.md). The `commit-msg` hook checks the subject line.
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): description`, with a body that says **why**; types `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `build` and `ci` (for `.github/` changes), and `!` for a breaking change. The `commit-msg` hook checks the subject line.
 - Keep each commit to one logical change, with the build and tests passing.
 - Update the docs in the same commit when behaviour, layout, dependencies or versions change, including the [README](README.md) and [`docs/ai/structure.md`](docs/ai/structure.md)'s layout tree.
 - Add a line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) for anything a user would notice.
 - Markdown must pass `rumdl check .` (CI runs it).
 
-Every pull request runs **Build and test**: a Release build with warnings as errors, the tests, a NuGet vulnerability check, and a packed, verified `.lplug4` you can download from the run's artifacts and install to try the change on a device.
+Every pull request runs **Build and test**: a Release build with warnings as errors, the tests, a NuGet vulnerability check, and a packed, verified `.lplug4` you can download from the run's artifacts and install to try the change on a device. **Secret scan** runs gitleaks over the whole history, and **CodeQL** scans the code and workflows.
+
+Pull requests are squash-merged, so your own commits don't need to be signed.
+
+## AI assistants
+
+- `AGENTS.md` holds the instructions for AI coding assistants, and `CLAUDE.md` points Claude Code at it. Most other assistants read `AGENTS.md` directly.
+- Claude Code offers to install this project's plugins (listed in `.claude/settings.json`) when you trust the folder. Accept to get the project's SDK knowledge and agents.
+- Run `git config core.hooksPath .githooks` once after cloning. The hooks check commit messages and scan staged changes for secrets ([gitleaks](https://github.com/gitleaks/gitleaks) must be installed).
+- Don't skip the hooks (`--no-verify`). CI repeats the secret scan, but not the commit message check.
 
 ## Releases
 
