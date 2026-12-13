@@ -234,7 +234,8 @@ namespace Loupedeck.xkcdviewerPlugin
         {
             // Never return null: a folder key without an image shows the device's "action not available" warning
             // triangle (seen on the Live S / CT padding keys). Every fallback draws a blank key instead.
-            var service = xkcdviewerPlugin.Instance?.Comics;
+            var plugin = xkcdviewerPlugin.Instance;
+            var service = plugin?.Comics;
             if (service == null || !FolderSlot.TryParse(actionParameter, out var slot))
             {
                 return KeyRenderer.Blank(imageSize);
@@ -243,7 +244,7 @@ namespace Loupedeck.xkcdviewerPlugin
             try
             {
                 var view = service.View;
-                var newComics = xkcdviewerPlugin.Instance?.NewComics;
+                var newComics = plugin.NewComics;
                 var content = KeyContent.For(slot, view, this._mode, newComics?.HasUnread == true, newComics?.Look ?? NewComicLook.Normal);
 
                 // The comic is on the keypad once its picture or title card is drawn: that's what counts as seen.
@@ -337,12 +338,9 @@ namespace Loupedeck.xkcdviewerPlugin
         // Just the Next keys: they're the only ones the new-comic signal changes.
         private void OnNewComicLookChanged(Object sender, EventArgs e)
         {
-            foreach (var name in this._actionNames.Keys)
+            foreach (var name in this._actionNames.Keys.Where(name => FolderSlot.TryParse(name, out var slot) && slot.Kind == FolderSlotKind.Next))
             {
-                if (FolderSlot.TryParse(name, out var slot) && slot.Kind == FolderSlotKind.Next)
-                {
-                    this.CommandImageChanged(name);
-                }
+                this.CommandImageChanged(name);
             }
         }
 
