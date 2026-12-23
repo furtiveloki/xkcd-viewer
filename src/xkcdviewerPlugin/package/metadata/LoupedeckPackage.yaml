@@ -56,8 +56,9 @@ pluginCapabilities:
     # Uncomment the following line if the plugin sends keyboard shortcuts to the target application.
     #- ActivatesApplication
 
-# Minimum Loupedeck version supported by the plugin.
-minimumLoupedeckVersion: 6.0
+# Minimum Loupedeck version supported by the plugin. 6.4: the plugin targets .NET 10, which older
+# Logi Plugin Service versions can't load.
+minimumLoupedeckVersion: 6.4
 
 
 # ==================================================================================================

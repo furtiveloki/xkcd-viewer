@@ -239,7 +239,7 @@ pluginFolderMac: bin            # required: without it macOS ignores the plugin,
 supportedDevices:
     - LoupedeckCtFamily
 pluginCapabilities:              # e.g. HasHapticMapping (see Haptics)
-minimumLoupedeckVersion: 6.0
+minimumLoupedeckVersion: 6.4      # the .NET 10 plugin needs Logi Plugin Service 6.4+
 license: MIT
 licenseUrl: https://opensource.org/licenses/MIT
 supportPageUrl: https://github.com/furtiveloki/xkcd-viewer/issues

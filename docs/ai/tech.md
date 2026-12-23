@@ -130,4 +130,4 @@ Two local composite actions are shared by `build.yml` and `release.yml`:
 
 The tests run in CI because they don't depend on real time or the network: the services that schedule anything take a `TimeProvider`, and `xkcdClient` runs against a stubbed handler (see `test-coverage.md` → CI Note).
 
-`LogiPluginTool` is pinned in `.config/dotnet-tools.json` (6.4.2.3599). `dotnet tool restore` installs it, and `dotnet logiplugintool ...` runs it, locally as in CI.
+`LogiPluginTool` is pinned in `.config/dotnet-tools.json` (6.5.0.3944). `dotnet tool restore` installs it, and `dotnet logiplugintool ...` runs it, locally as in CI.
