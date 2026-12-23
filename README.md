@@ -55,7 +55,7 @@ MX Creative Keypad         Loupedeck Live S                  Loupedeck CT
 
 ## Installing
 
-You'll need Windows, and [Logi Options+](https://www.logitech.com/software/logi-options-plus.html) or the Loupedeck software. macOS hasn't been tried yet.
+You'll need Windows, and [Logi Options+](https://www.logitech.com/software/logi-options-plus.html) or the Loupedeck software with Logi Plugin Service 6.4 or later. macOS hasn't been tried yet.
 
 1. Download the `xkcdviewer_X_Y_Z.lplug4` file from the [latest release](https://github.com/furtiveloki/xkcd-viewer/releases/latest).
 2. Double-click it. Logi Options+ (or the Loupedeck software) asks you to confirm the install.

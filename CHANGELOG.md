@@ -4,6 +4,10 @@ All notable changes to xkcd viewer are recorded here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Changed
+
+- The plugin now asks for Logi Plugin Service 6.4 or later when you install it. Older versions can't run it, because it is built for .NET 10.
+
 ## [1.0.2] - 2026-12-13
 
 ### Changed
